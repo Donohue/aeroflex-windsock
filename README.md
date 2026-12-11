@@ -17,6 +17,80 @@ An open, observation-driven neural weather model for the next 6 hours at **Aerof
 
 *Shown with the site's sample data (`?sample`).*
 
+## How it works
+
+The model follows Google's [MetNet-3](https://arxiv.org/abs/2306.06079) design, scaled down to about 35 million parameters. It looks at a map 1,728 km across, centered on 12N, on a 9 km grid. A coarser map 3,456 km across shows weather that's still far upwind.
+
+**What goes in.** All of it is free public data:
+
+- **Satellite:** the last hour of GOES-East imagery, 8 channels, every 10 minutes.
+- **Radar:** the last 30 minutes of NOAA's MRMS radar mosaic.
+- **Weather stations:** the latest reports from about 700 airports, now and an hour ago: temperature, dew point, wind, gusts and pressure.
+- **NOAA's HRRR model:** its latest analysis, plus its forecast for the time being predicted. The network learns when to trust HRRR and when to correct it.
+- **Terrain and land/water,** plus time of day and season.
+
+**What comes out.** Forecasts out to 6 hours for the 43 airports within about 150 km of 12N, each as a full probability spread rather than a single number:
+
+- wind direction, speed and gusts;
+- temperature and dew point, as a change from each airport's latest report;
+- the chance of gusts reaching 15, 20 and 25 knots, used for gust warnings.
+
+**Training.** Two years of data (October 2022 to September 2024, about 105,000 ten-minute snapshots), on one NVIDIA L40S GPU. The live model, seed3, trained in about 5 hours for about $18. During training, up to half the weather stations were hidden at random, so the model learns to forecast at places it can't see.
+
+**Live.** A new forecast runs every hour on a small cloud computer (AWS Fargate, CPU only), starting 20 minutes past the hour once HRRR's latest run is out, and is on the website a few minutes later.
+
+## How accurate is it?
+
+Every forecast is scored against what the airports actually reported. These results are from the **test year, October 2025 to September 2026**. It stayed sealed until the model and its gust-warning settings were final, then was scored once. Every source is scored on exactly the same hours.
+
+The comparisons:
+
+- **Persistence:** assume nothing changes.
+- **HRRR:** NOAA's hourly 3 km weather model.
+- **NBM:** NOAA's National Blend of Models.
+- **Station model:** a gradient-boosted model built for this project that corrects HRRR at each airport using its latest reports. It's the strongest comparison.
+
+**Average error across all 43 airports,** 1 hour / 6 hours ahead (about 360,000 forecasts per lead time; lower is better):
+
+| | Wind direction | Wind speed | Gusts | Temperature |
+|---|---|---|---|---|
+| **This model** | **14° / 16°** | **1.7 / 1.9 kt** | **2.5 / 2.7 kt** | **0.5 / 1.0 °C** |
+| Station model | 14° / 17° | 1.6 / 1.8 kt | 2.4 / 2.7 kt | 0.6 / 1.0 °C |
+| NBM | 18° / 19° | 2.2 / 2.2 kt | 4.9 / 4.9 kt | 1.1 / 1.2 °C |
+| HRRR | 20° / 21° | 2.6 / 2.7 kt | 6.4 / 6.6 kt | 1.1 / 1.4 °C |
+| Persistence | 18° / 40° | 1.9 / 3.5 kt | 2.8 / 5.3 kt | 0.8 / 3.7 °C |
+
+**Average error at 12N,** 1 hour / 6 hours ahead (about 8,400 forecast hours):
+
+| | Wind direction | Wind speed | Gusts | Temperature |
+|---|---|---|---|---|
+| **This model** | **13° / 14°** | **1.4 / 1.5 kt** | **2.1 / 2.2 kt** | **0.6 / 1.1 °C** |
+| Station model | 13° / 16° | 1.2 / 1.4 kt | 1.9 / 2.2 kt | 0.6 / 1.1 °C |
+| NBM | 20° / 22° | 1.5 / 1.6 kt | 5.6 / 5.6 kt | 1.1 / 1.2 °C |
+| HRRR | 20° / 22° | 3.1 / 3.2 kt | 8.5 / 8.7 kt | 1.2 / 1.5 °C |
+| Persistence | 22° / 49° | 1.5 / 2.7 kt | 2.3 / 4.2 kt | 0.9 / 4.2 °C |
+
+In short:
+
+- **Against HRRR,** temperature errors are 54% smaller at 1 hour and 29% smaller at 6 hours, wind speed errors about 30% smaller, and gust errors about 60% smaller. HRRR and NBM forecast gusts several knots too high on average.
+- **Against the station model,** it's roughly a tie.
+- **Against LAMP** (NOAA's hourly MOS for airports), at 12N, Sussex (FWN) and Morristown (MMU), it's better on temperature, wind speed and gusts at every lead time.
+- **Gust warnings** for 20 knots or more: across all 43 airports the critical success index is 0.54–0.57 (higher is better, 1 is perfect), against 0.44–0.45 for NBM.
+
+The validation year before it (October 2024 to September 2025) came out much the same.
+
+**Known weak spots:**
+
+- 25-knot gusts at 12N are still under-warned. There are only about 40 such hours a year.
+- Light and variable winds read low.
+- Airports it never trained on score worse: at 1 hour, temperature error is 1.0 °C there, against 0.5 °C at the trained airports. By 6 hours they're no better than HRRR.
+
+The full results are in the [model card](https://huggingface.co/bthdonohue/aeroflex-windsock).
+
+## Model and weights
+
+The weights for the current model (seed3) are on Hugging Face: **[bthdonohue/aeroflex-windsock](https://huggingface.co/bthdonohue/aeroflex-windsock)**. The model card covers the inputs and outputs, the training data and splits, the full scorecard, and a quick start for running a live forecast on an ordinary computer (about 1–4 minutes on a CPU). New models will be published there as new versions.
+
 ## What's here
 
 - `windsock/`: the data pipeline (GOES, MRMS, HRRR and station observations onto a 9 km grid), training samples and the live-forecast inputs
