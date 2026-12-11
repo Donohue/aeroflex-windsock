@@ -1,12 +1,35 @@
-# wx-12n
+# Aeroflex Windsock
 
-This repo holds the data pipeline and models for an observation-driven neural weather model centered on 12N (Aeroflex–Andover, NJ). The plans are in `docs/`:
+An open, observation-driven neural weather model for the next 6 hours at **Aeroflex–Andover Airport (12N), New Jersey**, and the 43 airports within about 150 km of it. It forecasts wind, gusts, temperature and dew point every 10 minutes out to 6 hours, from satellite, radar, surface stations and NOAA's HRRR model. It starts at 12N and will grow across the Northeast.
 
-- `docs/goes-east-plan.md`: overall GOES-East model plan and benchmarking
-- `docs/coastal-wind-plan.md`: surface wind model for pilots and sailors
-- `docs/training-plan.md`: MetNet-style training plan, costs, and the 12N shoestring prototype
+- **Live forecast:** https://aeroflex-windsock.vercel.app
+- **Weights and model card:** https://huggingface.co/bthdonohue/aeroflex-windsock
 
-## Step 2: HRDPS archive job (`archive_hrdps.py`)
+> **Not an official forecast.** This is a research model. Don't use it for flight planning or any safety decision; get an official weather briefing.
+
+<p align="center">
+  <a href="https://aeroflex-windsock.vercel.app"><img src="docs/images/windsock.gif" alt="The wind sock filling and emptying as the slider moves through the 6-hour forecast" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="https://aeroflex-windsock.vercel.app"><img src="docs/images/screenshot.png" alt="Aeroflex Windsock forecast page: current wind and gust at 12N, the wind sock, and the 6-hour wind chart" width="800"></a>
+</p>
+
+*Shown with the site's sample data (`?sample`).*
+
+## What's here
+
+- `windsock/`: the data pipeline (GOES, MRMS, HRRR and station observations onto a 9 km grid), training samples and the live-forecast inputs
+- `scripts/`: training, prediction, baseline scoring, the gradient-boosted point model and the live forecast job
+- `infra/`: AWS jobs, IAM policies and the Terraform for the hourly live forecast
+- `web/`: the forecast website
+- `hf/`: the Hugging Face model card
+- `docs/`: the plans: `training-plan.md` (MetNet-style training, costs and the 12N prototype; the one being followed) and `goes-east-plan.md` (overall GOES-East model and benchmarking)
+- `DATA.md`: where the data lives and how to restore it
+
+Code and weights are Apache-2.0.
+
+## HRDPS archive job (`archive_hrdps.py`)
 
 **Why HRDPS is the only feed to archive.** MSC Datamart keeps only about the last 24 hours of HRDPS, so anything not saved now is lost. The other sources already have permanent archives:
 
