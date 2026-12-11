@@ -1,0 +1,19 @@
+# CodeBuild: build and push the live forecast image. Env: ECR_URI, BUCKET (project),
+# SRC_KEY (git archive tarball in the bucket), IMAGE_TAG (commit). Started by infra/live/build_image.sh.
+version: 0.2
+env:
+  shell: bash
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password | docker login --username AWS --password-stdin "${ECR_URI%%/*}"
+      - mkdir src && aws s3 cp "s3://$BUCKET/$SRC_KEY" - | tar xz -C src
+      - mkdir -p src/data/raw/hrrr && aws s3 cp "s3://$BUCKET/raw/hrrr/hrrr_20230115T00_static.grib2" src/data/raw/hrrr/
+  build:
+    on-failure: ABORT
+    commands:
+      - docker build -f src/infra/live/Dockerfile -t "$ECR_URI:$IMAGE_TAG" -t "$ECR_URI:latest" src
+  post_build:
+    commands:
+      - docker push "$ECR_URI:$IMAGE_TAG"
+      - docker push "$ECR_URI:latest"

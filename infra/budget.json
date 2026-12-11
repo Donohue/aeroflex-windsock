@@ -1,0 +1,6 @@
+{
+  "BudgetName": "cavu-monthly",
+  "BudgetType": "COST",
+  "TimeUnit": "MONTHLY",
+  "BudgetLimit": { "Amount": "1000", "Unit": "USD" }
+}

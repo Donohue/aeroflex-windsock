@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+
+# Data and model outputs (these live in S3, not git)
+data/
+*.nc
+*.grib2
+*.grib2.*.idx
+*.zarr/
+checkpoints/
+*.pt
+*.ckpt
+
+# Logs
+*.log
+
+# Vercel project link
+.vercel/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

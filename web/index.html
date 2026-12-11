@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6FA6D8">
+<title>Aeroflex Windsock · 12N</title>
+<meta name="description" content="Experimental 0–6 hour wind forecast for Aeroflex–Andover Airport (12N), New Jersey, from an open research weather model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+<section class="scene" id="scene" role="img" aria-label="Wind sock on the field at Aeroflex–Andover">
+  <svg class="land" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="none">
+    <path class="ridge" d="M0 430 L120 404 L260 414 L420 382 L560 396 L700 372 L860 388 L1010 366 L1160 384 L1300 370 L1440 380 L1440 520 L0 520 Z"/>
+    <path class="trees" d="M0 470 C20 452 40 456 58 462 C76 446 98 448 116 458 C140 440 166 444 186 456 C210 442 232 446 250 458 C276 444 300 448 318 460 C344 446 370 450 388 462 C414 448 440 452 460 462 C488 446 514 450 534 460 C560 444 588 448 608 460 C636 446 662 450 682 462 C708 448 736 452 756 462 C784 446 812 450 832 460 C858 444 886 450 906 462 C934 448 960 452 980 462 C1008 446 1036 450 1056 460 C1082 444 1110 448 1130 460 C1158 446 1186 450 1206 462 C1232 448 1260 452 1280 462 C1308 446 1336 450 1356 460 C1384 446 1412 450 1440 458 L1440 520 L0 520 Z"/>
+  </svg>
+  <div class="field"></div>
+  <div class="night"></div>
+
+  <div class="pole"></div>
+  <div class="pole-shadow"></div>
+  <div class="swivel"></div>
+
+  <div class="sock-mount">
+    <svg class="sock" aria-hidden="true" viewBox="-420 -120 840 560">
+      <g id="sock-dir">
+        <rect x="0" y="-2" width="14" height="4" fill="#5E646B"/>
+        <g transform="translate(12,0)">
+          <path id="s0" fill="#E8661E"/>
+          <path id="s1" fill="#F3F4F5"/>
+          <path id="s2" fill="#E8661E"/>
+          <path id="s3" fill="#F3F4F5"/>
+          <path id="s4" fill="#E8661E"/>
+          <path id="shadow" fill="#000" opacity="0.26"/>
+          <path id="hi" fill="#fff" opacity="0.34"/>
+          <path id="seams" fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="1.2"/>
+          <path id="outline" fill="none" stroke="#000" stroke-opacity="0.28" stroke-width="1"/>
+          <ellipse id="tail" rx="3" fill="#4A1B05"/>
+          <ellipse id="hoop" rx="5" ry="28" fill="#3A1503" stroke="#B9BEC3" stroke-width="3"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="overlay">
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">Aeroflex Windsock <span>· 12N, Andover NJ</span></div>
+        <a class="pill" href="about.html">About the project</a>
+      </header>
+
+      <div class="readout" aria-live="polite">
+        <div class="speed"><span id="spd">–</span><span class="unit" id="unit">kt</span></div>
+        <div class="gust" id="gust-line">gusting to <span id="gust">–</span></div>
+        <div class="from">
+          <svg id="arrow" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="from">Loading forecast…</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="when">
+          <div class="time"><span id="time">–</span> <small id="time-sub"></small></div>
+        </div>
+        <input id="lead" type="range" aria-label="Projected time" min="0" max="12" step="1" value="0">
+        <svg id="chart" class="chart" aria-hidden="true"></svg>
+        <div class="ticks" id="ticks"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="below">
+  <div class="wrap">
+    <p class="status" id="status"></p>
+    <div class="about-short">
+      <div>
+        <h2>What is this?</h2>
+        <p>A small, open research weather model that learns from what's actually being observed (satellite, radar and nearby weather stations) and from NOAA's HRRR forecast model. It's starting at Aeroflex–Andover and will grow across the Northeast.</p>
+      </div>
+      <div>
+        <p><strong>Not an official forecast.</strong> For flying, get an official weather briefing. The wind sock follows the standard airport rule: each stripe fills at about 3 kt, and it's fully out at 15 kt.</p>
+        <p><a href="about.html">How it works</a> · <a href="about.html#scoring">How accurate is it?</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="sock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

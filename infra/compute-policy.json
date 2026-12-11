@@ -1,0 +1,33 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::cavu-wx-rgz2b4"
+    },
+    {
+      "Sid": "ReadEverything",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::cavu-wx-rgz2b4/*"
+    },
+    {
+      "Sid": "WriteBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload"
+      ],
+      "Resource": "arn:aws:s3:::cavu-wx-rgz2b4/*"
+    },
+    {
+      "Sid": "NotifyJobs",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:630588206808:cavu-jobs"
+    }
+  ]
+}

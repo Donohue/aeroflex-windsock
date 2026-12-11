@@ -1,0 +1,25 @@
+{
+  "station": "12N",
+  "name": "Aeroflex–Andover",
+  "lat": 41.0086,
+  "lon": -74.7380,
+  "issued": "2026-11-12T19:00:00Z",
+  "model": "sample",
+  "sample": true,
+  "units": { "spd": "kt", "gust": "kt", "dir": "degrees true, direction the wind blows from" },
+  "steps": [
+    { "valid": "2026-11-12T19:00:00Z", "dir": 290, "spd": 8,  "gust": 13 },
+    { "valid": "2026-11-12T19:30:00Z", "dir": 295, "spd": 9,  "gust": 15 },
+    { "valid": "2026-11-12T20:00:00Z", "dir": 300, "spd": 11, "gust": 18 },
+    { "valid": "2026-11-12T20:30:00Z", "dir": 305, "spd": 12, "gust": 20 },
+    { "valid": "2026-11-12T21:00:00Z", "dir": 310, "spd": 14, "gust": 22 },
+    { "valid": "2026-11-12T21:30:00Z", "dir": 310, "spd": 13, "gust": 21 },
+    { "valid": "2026-11-12T22:00:00Z", "dir": 315, "spd": 12, "gust": 19 },
+    { "valid": "2026-11-12T22:30:00Z", "dir": 320, "spd": 11, "gust": 17 },
+    { "valid": "2026-11-12T23:00:00Z", "dir": 320, "spd": 10, "gust": 16 },
+    { "valid": "2026-11-12T23:30:00Z", "dir": 325, "spd": 9,  "gust": 14 },
+    { "valid": "2026-11-13T00:00:00Z", "dir": 330, "spd": 8,  "gust": 12 },
+    { "valid": "2026-11-13T00:30:00Z", "dir": 330, "spd": 7,  "gust": 11 },
+    { "valid": "2026-11-13T01:00:00Z", "dir": 335, "spd": 6,  "gust": 9 }
+  ]
+}

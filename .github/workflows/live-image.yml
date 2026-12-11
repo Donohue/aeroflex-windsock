@@ -1,0 +1,62 @@
+# Build the live forecast image (infra/live/Dockerfile) and push it to ECR on every push
+# to main that touches the code it contains. Fargate tasks run :latest, so the next hourly
+# run picks it up. AWS access is through OIDC (role cavu-github-ecr, infra/terraform/live/github.tf).
+name: live image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windsock/**"
+      - "scripts/**"
+      - "config/**"
+      - "infra/live/**"
+      - ".github/workflows/live-image.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: live-image
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  ROLE_ARN: arn:aws:iam::630588206808:role/cavu-github-ecr
+  ECR_REPO: 630588206808.dkr.ecr.us-east-1.amazonaws.com/cavu-live
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: HRRR static fields
+        run: |
+          mkdir -p data/raw/hrrr
+          aws s3 cp s3://cavu-wx-rgz2b4/raw/hrrr/hrrr_20230115T00_static.grib2 data/raw/hrrr/
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/live/Dockerfile
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.ECR_REPO }}:${{ github.sha }}
+            ${{ env.ECR_REPO }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

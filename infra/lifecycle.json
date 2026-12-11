@@ -1,0 +1,16 @@
+{
+  "Rules": [
+    {
+      "ID": "abort-incomplete-uploads",
+      "Status": "Enabled",
+      "Filter": {},
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    },
+    {
+      "ID": "expire-old-checkpoints",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "checkpoints/" },
+      "Expiration": { "Days": 30 }
+    }
+  ]
+}
